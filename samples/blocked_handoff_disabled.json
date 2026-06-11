@@ -1,0 +1,11 @@
+{
+  "_comment": "Source persona has no handoff_enabled flag → handoff_disabled.",
+  "state": {
+    "persona_config": {"role_id": "researcher"},
+    "correlation_id": "feedback-42",
+    "chain_depth": 0,
+    "target_is_dev_tier": false,
+    "chain": {"operator_approved": true}
+  },
+  "context": {}
+}

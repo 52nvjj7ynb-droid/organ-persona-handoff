@@ -1,0 +1,14 @@
+{
+  "_note": "Connection-standard ports for the persona-handoff organ. Types are drawn from the VENDORED types.json (JSON primitive vocabulary) because the canonical orchestrator types.json (Data-Flow-Advisory/orchestrator@feat/drift-gate) is unreachable at authoring time (HTTP 404 on the repo and on the raw CONNECTORS.md/types.json). Type names must be reconciled against the canonical vocabulary once readable. 'inputs' = the top-level keys decide() reads from state; 'outputs' = the top-level keys decide() writes under its 'output' object. The chain_depth and target_is_dev_tier inputs are the two IO facts the spine pre-fetches (replacing the source module's compute_chain_depth() and _is_dev_tier_persona() DB reads) and hands to the pure organ.",
+  "inputs": [
+    {"name": "persona_config", "type": "object", "required": true},
+    {"name": "correlation_id", "type": "string", "required": false},
+    {"name": "chain_depth", "type": "integer", "required": false},
+    {"name": "target_is_dev_tier", "type": "boolean", "required": false},
+    {"name": "chain", "type": "object", "required": false}
+  ],
+  "outputs": [
+    {"name": "allowed", "type": "boolean"},
+    {"name": "reason", "type": "string"}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "_comment": "Enabled, within depth, dev-tier target WITH operator_approved=true on the chain → allowed.",
+  "state": {
+    "persona_config": {"handoff_enabled": true, "max_handoff_depth": 3},
+    "correlation_id": "matt-chain-1",
+    "chain_depth": 1,
+    "target_is_dev_tier": true,
+    "chain": {"operator_approved": true}
+  },
+  "context": {}
+}

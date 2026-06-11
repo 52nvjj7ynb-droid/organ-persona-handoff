@@ -1,0 +1,11 @@
+{
+  "_comment": "Handoff enabled, no chain (no correlation_id), non-dev target → allowed.",
+  "state": {
+    "persona_config": {"handoff_enabled": true, "max_handoff_depth": 2},
+    "correlation_id": "",
+    "chain_depth": 0,
+    "target_is_dev_tier": false,
+    "chain": null
+  },
+  "context": {}
+}

@@ -1,0 +1,11 @@
+{
+  "_comment": "Enabled, but chain depth 2 has reached max_handoff_depth 2 → max_handoff_depth_exceeded.",
+  "state": {
+    "persona_config": {"handoff_enabled": true, "max_handoff_depth": 2},
+    "correlation_id": "research-chain-7",
+    "chain_depth": 2,
+    "target_is_dev_tier": false,
+    "chain": {}
+  },
+  "context": {}
+}

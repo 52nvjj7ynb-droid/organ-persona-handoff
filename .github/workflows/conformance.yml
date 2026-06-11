@@ -1,0 +1,86 @@
+name: Organ Conformance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  conformance:
+    name: Test Organ Contract
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test dependencies
+        run: python -m pip install --quiet pytest
+
+      - name: Run organ tests
+        run: python -m pytest test_organ.py -v
+
+      - name: Check connection-standard ports
+        run: |
+          set -euo pipefail
+          echo "## ports.json" >> "$GITHUB_STEP_SUMMARY"
+          out="$(python3 check_ports.py)"
+          echo "$out"
+          printf '```\n%s\n```\n' "$out" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify organ contract (decide signature + shape)
+        run: |
+          python3 << 'PYEOF'
+          import sys
+          from organ import decide
+
+          # The contract: decide(state, context?) -> {output, rationale, self_metric{confidence}}
+          # context must be optional; output must be the declared ports object.
+          result = decide({
+              "persona_config": {"handoff_enabled": True},
+              "correlation_id": "",
+              "target_is_dev_tier": False,
+          })
+
+          assert isinstance(result, dict), "decide() must return a dict"
+          for key in ("output", "rationale", "self_metric"):
+              assert key in result, f"result must contain {key!r}"
+          out = result["output"]
+          assert isinstance(out, dict), "output must be an object"
+          assert set(out.keys()) == {"allowed", "reason"}, "output keys must be the declared ports"
+          assert isinstance(out["allowed"], bool), "allowed must be bool"
+          assert isinstance(out["reason"], str) and out["reason"], "reason must be a non-empty str"
+          sm = result["self_metric"]
+          assert isinstance(sm, dict) and "confidence" in sm, "self_metric must contain confidence"
+          c = sm["confidence"]
+          assert isinstance(c, (int, float)) and 0.0 <= c <= 1.0, "confidence in [0,1]"
+
+          # Fail-safe: malformed state must NOT yield a confident "allow".
+          fs = decide(None)
+          assert fs["output"]["allowed"] is False, "malformed state must block conservatively"
+
+          # Determinism.
+          s = {"persona_config": {"handoff_enabled": True}, "correlation_id": "c", "chain_depth": 0}
+          assert decide(dict(s)) == decide(dict(s)), "decide() must be deterministic"
+
+          print("✓ Organ contract verified")
+          sys.exit(0)
+          PYEOF
+
+      - name: Shadow-run every committed sample through the CLI entrypoint
+        run: |
+          set -euo pipefail
+          echo "# Organ shadow runs" >> "$GITHUB_STEP_SUMMARY"
+          for s in samples/*.json; do
+            echo "## $(basename "$s")" >> "$GITHUB_STEP_SUMMARY"
+            out="$(ORGAN_INPUT="$s" python3 organ.py)"
+            printf '```json\n%s\n```\n' "$out" >> "$GITHUB_STEP_SUMMARY"
+          done
